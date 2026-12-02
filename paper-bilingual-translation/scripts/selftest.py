@@ -95,7 +95,7 @@ def main():
         def verify(text, name):
             bp = os.path.join(tmp, name + ".md")
             io.open(bp, "w", encoding="utf-8").write(text)
-            rc, out = run([VER, "--paragraphs", pj, "--bilingual", bp, "--glossary", os.path.join(FIX, "glossary.tsv"), "--report", rep, "--quiet"])
+            rc, out = run([VER, "--paragraphs", pj, "--bilingual", bp, "--glossary", os.path.join(FIX, "glossary.txt"), "--report", rep, "--quiet"])
             r = load(rep) if os.path.exists(rep) else {}
             os.path.exists(rep) and os.remove(rep)
             return rc, r

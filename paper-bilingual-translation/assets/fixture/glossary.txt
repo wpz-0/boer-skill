@@ -1,3 +1,4 @@
+# 制表符分隔的术语表。运行时输出文件名为 glossary.tsv；本文件作为 Skill 资源打包，因平台不接受 .tsv 类型而改用 .txt 扩展名。
 term	译文	类型	依据	首见段	禁用变体
 fixed-window decoder	固定窗解码器	锁定	题名核心概念；与 adaptive approach 对举，全文统一	P0001	固定窗口解码器;固定窗解码方法
 streaming recognizer	流式识别器	锁定	题名与摘要重复出现，指流式 ASR 系统	P0001	流识别器;流式识别系统

@@ -5,7 +5,7 @@
  "target_language": "zh",
  "range": "full",
  "bilingual": "bilingual.md",
- "glossary": "glossary.tsv",
+ "glossary": "glossary.txt",
  "paragraphs": "paragraphs.json",
  "paragraph_count": 24,
  "coverage": {"translated": 24, "total": 24, "missing": []},

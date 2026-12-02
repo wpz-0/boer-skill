@@ -1,6 +1,6 @@
 # 双语对照译文
 
-来源：assets/fixture/source.txt（虚构论文，仅用于演示）｜目标语言：中文｜段落数：24｜术语表：glossary.tsv（10 条锁定）
+来源：assets/fixture/source.txt（虚构论文，仅用于演示）｜目标语言：中文｜段落数：24｜术语表：glossary.txt（制表符分隔，10 条锁定）
 
 ## P0001 | p.1 | heading
 

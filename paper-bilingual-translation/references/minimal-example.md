@@ -76,4 +76,4 @@ The noisy-speech gain is 2.4 points and is significant (p = 0.02), whereas the r
  "uncertainties": [], "human_review_required": [], "terminology_changes": [], "notes": "..."}
 ```
 
-完整示例文件见 `assets/fixture/`（source.txt、paragraphs.json、source.md、glossary.tsv、bilingual.md、verification.json、result.json）。
+完整示例文件见 `assets/fixture/`（source.txt、paragraphs.json、source.md、glossary.txt（制表符分隔，同 glossary.tsv 格式；作为 Skill 资源打包时用 .txt 扩展名）、bilingual.md、verification.json、result.json）。
