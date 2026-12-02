@@ -1,0 +1,32 @@
+Journal of Fictional Methods            12
+Fixed-Window Decoding for Streaming Recognition
+Q. Smith, A. Doe
+Fictional University
+--- Page 1 ---
+Abstract
+Streaming recognizers must emit stable word boundaries within a 10 ms budget. Fixed-window decoders meet this latency but lose accuracy on difficult inputs. We propose a difficulty-aware decoder that keeps the window fixed and adds a local rescoring step. On three corpora, the word error rate drops from 9.5% to 7.1% on noisy speech, with no significant change on read speech (p = 0.58). The latency remains within the 10 ms budget.
+1 Introduction
+Streaming recognizers must emit stable word boundaries within a strict latency budget. The fixed-window decoder is the standard answer because its worst-case latency is predictable. However, previous work reported that accuracy degrades when the window is short-
+--- Page 2 ---
+13
+Journal of Fictional Methods
+ened to five frames [1]. Adaptive approaches adjust the window but give up worst-case guarantees [2], [3].
+2 Method
+The decoder keeps a fixed window of w frames. A rescoring step is applied only when the confidence is below a threshold tau. The expected latency is
+L = w + p_r * c,   (1)
+where p_r is the probability of rescoring and c is its cost. Because p_r is small (about 0.12), the expected latency stays within budget. This does not increase the worst-case latency.
+3 Results
+Table 1: Word error rate (%) by condition.
+Corpus | Baseline | Ours
+Read | 8.0 | 7.9
+Noisy | 9.5 | 7.1
+--- Page 3 ---
+Journal of Fictional Methods            14
+Figure 1: Error rate versus window length for the baseline and the proposed decoder.
+The noisy-speech gain is 2.4 points and is significant (p = 0.02), whereas the read-speech differ- ence is not significant. Although the rescoring adds about 1.9% compute on average, latency stays within 10 ms.
+4 Conclusion
+We presented a difficulty-aware decoder that keeps the worst-case latency of the fixed-window decoder while reducing its error on noisy speech. The decoder was only evaluated with GIN backbones; other backbones were not tested.
+References
+[1] Lee, H. and Park, S. Fixed-window streaming Transformers. In Proc. ASRU, 2022.
+[2] Chen, Y. Confidence-adaptive windows. arXiv, 2023.
+[3] Wu, L. and Zhao, M. Latency-bounded decoding. NeurIPS, 2021.

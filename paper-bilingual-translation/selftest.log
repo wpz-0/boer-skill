@@ -1,0 +1,39 @@
+PASS segment.py exits 0
+PASS fixture segments into 24 paragraphs
+PASS headers/page numbers removed (4 lines)
+PASS no header text left
+PASS cross-page paragraph merged with locator p.1-2
+PASS page-break hyphen rejoined ('shortened')
+PASS in-line hyphen rejoined ('difference')
+PASS equation line is its own paragraph
+PASS captions typed
+PASS table rows typed
+PASS references typed
+PASS headings typed
+PASS section tracked for body paragraph
+PASS source.md lists every paragraph id
+PASS range keeps full numbering
+PASS bad --range rejected with exit 2
+PASS form feed splits pages
+PASS standalone page-number line dropped
+PASS sentence rejoined across form feed
+PASS form-feed page locator merged
+PASS --no-merge keeps two paragraphs
+PASS verify.py accepts the reference output (exit 0)
+PASS reference output has no warnings
+PASS stats count 24 translated paragraphs
+PASS missing paragraph reported
+PASS duplicate paragraph reported
+PASS changed number reported as error
+PASS unchanged numbers pass
+PASS dropped citation reported
+PASS forbidden term variant reported
+PASS locked term miss is a warning
+PASS declared number change is only a warning
+PASS untranslated paragraph flagged
+PASS dropped negation flagged
+PASS renumbered figure reference reported
+PASS glossary substring conflict not reported
+PASS missing bilingual file exits 2
+
+37 checks, 0 failed

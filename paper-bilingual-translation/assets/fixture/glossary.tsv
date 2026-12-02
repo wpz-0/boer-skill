@@ -1,0 +1,13 @@
+term	译文	类型	依据	首见段	禁用变体
+fixed-window decoder	固定窗解码器	锁定	题名核心概念；与 adaptive approach 对举，全文统一	P0001	固定窗口解码器;固定窗解码方法
+streaming recognizer	流式识别器	锁定	题名与摘要重复出现，指流式 ASR 系统	P0001	流识别器;流式识别系统
+word error rate	词错误率	锁定	ASR 领域标准译法；表 1 的指标名	P0005	误码率;词差错率
+worst-case latency	最坏情况延迟	锁定	与 expected latency 对举，是本文保住的性质	P0007	最差延迟;最坏延时
+latency budget	延迟预算	锁定	摘要与结论均以 10 ms budget 表述	P0005	时延预算;延迟开销
+rescoring	重打分	锁定	本文新增的局部步骤，区别于二遍解码的第二遍解码	P0005	重评分;二次评分
+confidence	置信度	锁定	触发重打分的条件	P0009	信心;可信度
+noisy speech	噪声语音	锁定	实验条件名，与 read speech 对举	P0005	噪音语音;带噪语音
+read speech	朗读语音	锁定	实验条件名，与 noisy speech 对举	P0005	阅读语音;朗读数据
+backbone	骨干网络	建议	GIN backbones；深度模型通用译法	P0020	主干网络
+corpus	语料库	建议	three corpora	P0005	语料
+frames	帧	建议	window of w frames	P0007	框架

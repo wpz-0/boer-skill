@@ -1,0 +1,221 @@
+{
+ "source": "C:\\Users\\王鹏祯\\Doubao\\chats\\2026-12-02\\new-chat\\submission\\paper-bilingual-translation\\assets\\fixture\\source.txt",
+ "range": "full",
+ "paragraphs": [
+  {
+   "type": "heading",
+   "page": "1",
+   "section": "Fixed-Window Decoding for Streaming Recognition",
+   "text": "Fixed-Window Decoding for Streaming Recognition",
+   "id": "P0001",
+   "in_range": true
+  },
+  {
+   "type": "paragraph",
+   "page": "1",
+   "section": "Fixed-Window Decoding for Streaming Recognition",
+   "text": "Q. Smith, A. Doe",
+   "id": "P0002",
+   "in_range": true
+  },
+  {
+   "type": "heading",
+   "page": "1",
+   "section": "Fictional University",
+   "text": "Fictional University",
+   "id": "P0003",
+   "in_range": true
+  },
+  {
+   "type": "heading",
+   "page": "1",
+   "section": "Abstract",
+   "text": "Abstract",
+   "id": "P0004",
+   "in_range": true
+  },
+  {
+   "type": "paragraph",
+   "page": "1",
+   "section": "Abstract",
+   "text": "Streaming recognizers must emit stable word boundaries within a 10 ms budget. Fixed-window decoders meet this latency but lose accuracy on difficult inputs. We propose a difficulty-aware decoder that keeps the window fixed and adds a local rescoring step. On three corpora, the word error rate drops from 9.5% to 7.1% on noisy speech, with no significant change on read speech (p = 0.58). The latency remains within the 10 ms budget.",
+   "id": "P0005",
+   "in_range": true
+  },
+  {
+   "type": "heading",
+   "page": "1",
+   "section": "Introduction",
+   "text": "1 Introduction",
+   "id": "P0006",
+   "in_range": true
+  },
+  {
+   "type": "paragraph",
+   "page": "1-2",
+   "section": "Introduction",
+   "text": "Streaming recognizers must emit stable word boundaries within a strict latency budget. The fixed-window decoder is the standard answer because its worst-case latency is predictable. However, previous work reported that accuracy degrades when the window is shortened to five frames [1]. Adaptive approaches adjust the window but give up worst-case guarantees [2], [3].",
+   "merged": 1,
+   "id": "P0007",
+   "in_range": true
+  },
+  {
+   "type": "heading",
+   "page": "2",
+   "section": "Method",
+   "text": "2 Method",
+   "id": "P0008",
+   "in_range": true
+  },
+  {
+   "type": "paragraph",
+   "page": "2",
+   "section": "Method",
+   "text": "The decoder keeps a fixed window of w frames. A rescoring step is applied only when the confidence is below a threshold tau. The expected latency is",
+   "id": "P0009",
+   "in_range": true
+  },
+  {
+   "type": "equation",
+   "page": "2",
+   "section": "Method",
+   "text": "L = w + p_r * c,   (1)",
+   "id": "P0010",
+   "in_range": true
+  },
+  {
+   "type": "paragraph",
+   "page": "2",
+   "section": "Method",
+   "text": "where p_r is the probability of rescoring and c is its cost. Because p_r is small (about 0.12), the expected latency stays within budget. This does not increase the worst-case latency.",
+   "id": "P0011",
+   "in_range": true
+  },
+  {
+   "type": "heading",
+   "page": "2",
+   "section": "Results",
+   "text": "3 Results",
+   "id": "P0012",
+   "in_range": true
+  },
+  {
+   "type": "caption",
+   "page": "2",
+   "section": "Results",
+   "text": "Table 1: Word error rate (%) by condition.",
+   "id": "P0013",
+   "in_range": true
+  },
+  {
+   "type": "table_row",
+   "page": "2",
+   "section": "Results",
+   "text": "Corpus | Baseline | Ours",
+   "id": "P0014",
+   "in_range": true
+  },
+  {
+   "type": "table_row",
+   "page": "2",
+   "section": "Results",
+   "text": "Read | 8.0 | 7.9",
+   "id": "P0015",
+   "in_range": true
+  },
+  {
+   "type": "table_row",
+   "page": "2",
+   "section": "Results",
+   "text": "Noisy | 9.5 | 7.1",
+   "id": "P0016",
+   "in_range": true
+  },
+  {
+   "type": "caption",
+   "page": "3",
+   "section": "Results",
+   "text": "Figure 1: Error rate versus window length for the baseline and the proposed decoder.",
+   "id": "P0017",
+   "in_range": true
+  },
+  {
+   "type": "paragraph",
+   "page": "3",
+   "section": "Results",
+   "text": "The noisy-speech gain is 2.4 points and is significant (p = 0.02), whereas the read-speech difference is not significant. Although the rescoring adds about 1.9% compute on average, latency stays within 10 ms.",
+   "id": "P0018",
+   "in_range": true
+  },
+  {
+   "type": "heading",
+   "page": "3",
+   "section": "Conclusion",
+   "text": "4 Conclusion",
+   "id": "P0019",
+   "in_range": true
+  },
+  {
+   "type": "paragraph",
+   "page": "3",
+   "section": "Conclusion",
+   "text": "We presented a difficulty-aware decoder that keeps the worst-case latency of the fixed-window decoder while reducing its error on noisy speech. The decoder was only evaluated with GIN backbones; other backbones were not tested.",
+   "id": "P0020",
+   "in_range": true
+  },
+  {
+   "type": "heading",
+   "page": "3",
+   "section": "References",
+   "text": "References",
+   "id": "P0021",
+   "in_range": true
+  },
+  {
+   "type": "reference",
+   "page": "3",
+   "section": "References",
+   "text": "[1] Lee, H. and Park, S. Fixed-window streaming Transformers. In Proc. ASRU, 2022.",
+   "id": "P0022",
+   "in_range": true
+  },
+  {
+   "type": "reference",
+   "page": "3",
+   "section": "References",
+   "text": "[2] Chen, Y. Confidence-adaptive windows. arXiv, 2023.",
+   "id": "P0023",
+   "in_range": true
+  },
+  {
+   "type": "reference",
+   "page": "3",
+   "section": "References",
+   "text": "[3] Wu, L. and Zhao, M. Latency-bounded decoding. NeurIPS, 2021.",
+   "id": "P0024",
+   "in_range": true
+  }
+ ],
+ "removed": [
+  {
+   "page": "1",
+   "text": "Journal of Fictional Methods            12",
+   "reason": "repeated header/footer"
+  },
+  {
+   "page": "2",
+   "text": "13",
+   "reason": "page number line"
+  },
+  {
+   "page": "2",
+   "text": "Journal of Fictional Methods",
+   "reason": "repeated header/footer"
+  },
+  {
+   "page": "3",
+   "text": "Journal of Fictional Methods            14",
+   "reason": "repeated header/footer"
+  }
+ ]
+}

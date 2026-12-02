@@ -1,0 +1,23 @@
+{
+ "case_id": "fixture-demo-001",
+ "status": "complete",
+ "source_language": "en",
+ "target_language": "zh",
+ "range": "full",
+ "bilingual": "bilingual.md",
+ "glossary": "glossary.tsv",
+ "paragraphs": "paragraphs.json",
+ "paragraph_count": 24,
+ "coverage": {"translated": 24, "total": 24, "missing": []},
+ "verification": "verification.json",
+ "uncertainties": [],
+ "human_review_required": [],
+ "terminology_changes": [],
+ "removed_lines": [
+  {"page": "1", "text": "Journal of Fictional Methods            12", "reason": "repeated header/footer"},
+  {"page": "2", "text": "13", "reason": "page number line"},
+  {"page": "2", "text": "Journal of Fictional Methods", "reason": "repeated header/footer"},
+  {"page": "3", "text": "Journal of Fictional Methods            14", "reason": "repeated header/footer"}
+ ],
+ "notes": "虚构演示材料（非正式案例）。segment.py：24 段（heading 8 / paragraph 7 / equation 1 / caption 2 / table_row 3 / reference 3），移除页眉页码 4 行，P0007 为跨页合并段；verify.py：0 错误 0 警告；术语表 12 行，其中锁定 9 行。"
+}

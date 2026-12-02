@@ -1,0 +1,26 @@
+{
+ "schema": "bilingual-verify/v1",
+ "paragraphs": "C:\\Users\\王鹏祯\\Doubao\\chats\\2026-12-02\\new-chat\\submission\\paper-bilingual-translation\\assets\\fixture\\paragraphs.json",
+ "bilingual": "C:\\Users\\王鹏祯\\Doubao\\chats\\2026-12-02\\new-chat\\submission\\paper-bilingual-translation\\assets\\fixture\\bilingual.md",
+ "glossary_rows": 12,
+ "locked_terms": 9,
+ "errors": [],
+ "warnings": [],
+ "stats": {
+  "paragraphs_total": 24,
+  "translated": 24,
+  "number_mismatch": 0,
+  "citation_mismatch": 0,
+  "math_mismatch": 0,
+  "float_mismatch": 0,
+  "term_miss": 0,
+  "forbidden_variant": 0,
+  "untranslated": 0,
+  "negation_warning": 0
+ },
+ "limits": [
+  "Mechanical checks only: numbers, citations, math, references, locked terms and negation cues can be preserved while the meaning is still wrong.",
+  "Fluency, register, correct reference resolution and terminology fitness need human review.",
+  "Number differences declared in a paragraph note containing '数字说明' are downgraded to warnings."
+ ]
+}
