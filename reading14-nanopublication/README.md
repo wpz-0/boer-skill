@@ -1,0 +1,11 @@
+# Evidence Nanopublication
+
+Reusable Skill for 阅读14｜Nanopublication (`product-arena-09-0e8befd4`). Install this directory as a Skill; the host Agent reads actual papers and follows SKILL.md. Python 3.9+ standard library supports text indexing, exact evidence auditing and JSON/JSONL/CSV/TriG export. PDF uses preinstalled PyMuPDF or Poppler; OCR and semantic interpretation use the host Agent's available tools. No model API key is needed.
+
+Quick start: `python scripts/np.py index paper.txt --out work/index.json`; read the source and create claims per references/contract.md; `python scripts/np.py build --index work/index.json --claims work/claims.json --out output`; `python scripts/np.py verify --index work/index.json --result output/result.json`. Development checks: `python scripts/selftest.py`. Examples are synthetic teaching controls, never prepared answers to the official cases.
+
+Local validation on 2026-12-03: 28 adversarial software checks passed. Separate integration checks parsed 20 exported records into 80 named RDF graphs with rdflib 7.6.0, exercised five assertions through a generated PDF, confirmed CLI verification and rejection of tampered offsets, and inspected a rendered source/evidence comparison. These are development controls, not official case results or a baseline gain measurement. Generated binaries and test outputs are deliberately outside the submitted Skill resources.
+
+History checked 2026-12-03: own attempt 138761 was rejected before sandbox evaluation because a packaged .trig resource was unsupported; 136565 had no final score and 138856 was queued. The first returned public leaders scored 83; detailed logs were access-restricted and comments returned empty. This version packages only supported UTF-8 text resources; TriG is generated at runtime. No official gain or final score is claimed.
+
+Maintainer: wpz-0. Version: 1.0.0. Code and original documentation: MIT, see LICENSE.txt. Source-paper rights remain with their respective holders. Limits: extraction/OCR, semantic ambiguity, unresolved metadata and unsupported source access are reported explicitly. Models must review source support; passing the helper is not a truth certificate. No online publication or signing is performed.

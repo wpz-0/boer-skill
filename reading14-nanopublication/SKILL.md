@@ -1,0 +1,42 @@
+---
+name: evidence-nanopublication
+description: Split scientific findings into atomic scoped assertions, bind each to minimal source evidence, audit provenance and contradictions, and export reusable JSON and RDF nanopublications. Use for paper-to-claim extraction or checking claim-evidence records.
+---
+
+# Evidence Nanopublication
+
+Turn the actual supplied papers into independently checkable knowledge units. The host Agent performs scientific interpretation; the bundled Python tool indexes sources, checks evidence locations and exports records. No external model, API key, server or publication account is required. Never treat syntactic validation as proof that a claim is true.
+
+## Start with the actual task
+
+Read `/input/case.json`, `task.md`, and `environment/resources.yaml` when present. Inventory the referenced material, questions, requested count/range/language, serialization and **all original output_contract fields**. Resolve material paths from the actual case, not filenames or examples. Use `/app/work` for intermediates and `/app/output` for final deliverables. Locate this Skill's scripts relative to this SKILL.md (normally `/skills/weekly-skill`); do not assume a working directory. Set `SKILL` to that directory in commands below. In ordinary use choose explicit work/output directories.
+
+Save `/app/output/result.json` early with the real case_id, honest partial status, input inventory and missing items. Improve it as work progresses. Do not spend the whole runtime on setup, schema design or tests. Python 3.9+ standard library handles text, JSON, CSV and TriG export. For PDF indexing the tool tries preinstalled PyMuPDF, then Poppler. Use declared preinstalled OCR/render tools when necessary; do not repeatedly install packages. Never execute this Skill's synthetic selftest as a substitute for processing the case.
+
+## Source → claim → evidence → audit → export
+
+1. **Read and index sources.** Read title/author/year/DOI/version from the actual title page or supplied metadata. Unknown values stay null with reasons, never guessed from a DOI or label. Resolve apparent preprint/published-version differences explicitly. Run `python "$SKILL/scripts/np.py" index MATERIAL... --out /app/work/source-index.json`. This preserves file hashes, page/block IDs and exact text. Inspect the indexed text and actual paper, including methods, nearby sentences, captions, units and footnotes. For PDF tables/figures render relevant pages and inspect axes, legend, groups and footnotes; reading-order extraction alone does not prove cell relationships. Scan-only pages need OCR; if unavailable mark them unresolved. Register verified OCR/transcribed table text via `add-block` with page/locator, extraction method and review note; never silently replace original text.
+
+2. **Decompose conclusions before filling the schema.** Read [references/rules.md](references/rules.md). For every requested finding identify subject → one relation → one object, polarity, strength and the conditions that make it true. Split coordinated outcomes/comparisons when independently falsifiable. Do not split paired numerical estimates from their units, reference groups, CI, denominator, time or experimental setting. A causal chain becomes separate claims with explicit derivation; a correlation stays a correlation. Resolve pronouns from nearby text; retain a context evidence item for the antecedent. Separate author hypotheses, results, secondary citations and your inference. Do not force every sentence into a claim or add trivial units merely to reach a count. If the requested count cannot be supported, return the supported count and exact gap.
+
+3. **Bind minimal sufficient evidence.** Build `/app/work/claims.json` using [references/contract.md](references/contract.md). Each quote must be an exact substring of one indexed block with source_id/block_id. Use multiple evidence items for a table value plus header, caption, condition or inference premises. `role=context` alone cannot support a conclusion. Prefer the smallest span that still carries subject, relation, direction, units and scope. If two occurrences are identical supply zero-based `start` and exclusive `end`; do not choose one silently. Evidence position verification is mechanical; judge semantic support separately. For each supported claim record `review` with `subject`, `relation`, `direction`, `scope`, `strength`, `minimality` all true and a concrete source-specific `basis`. Fix a failed dimension or set an unresolved status; do not copy a universal basis into every claim.
+
+4. **Use the supplied contract first.** If the case demands particular names or JSON-LD, a table, schema or a fixed vocabulary, map the canonical records into that exact format without dropping fields. Maintain a machine-readable mapping if names change. The bundled contract is a fallback, not a replacement for the case contract. Keep a source inventory, confidence rationale, ambiguity/conflict records, stable IDs and an audit trail even when the final schema puts them in separate artifacts. The agent can author the final contract directly when that is faster; the tool's intermediate representation is optional.
+
+5. **Audit and export.** Run `python "$SKILL/scripts/np.py" build --index /app/work/source-index.json --claims /app/work/claims.json --out /app/output/np` and read `validation.json`. Repair real evidence/semantic errors in a small targeted pass, rerun, then run `verify --index ... --result /app/output/np/result.json`. Build exits 2 if validation fails but saves partial artifacts. Review every claim against the actual quote, not just the validator. Check negative findings, hedging, group order, version, number/unit pairs, table headers, retractions if supplied, and missing requested outputs. Report all findings with honest status; never remove a difficult requested item just to make validation pass. Deduplicate exact normalized propositions including qualifiers, polarity and modality, retaining all evidence and original IDs. Keep distinct versions and conflicting estimates separate. The tool only reports duplicate/conflict candidates; the Agent decides.
+
+6. **Deliver and stop.** Put the actual case's result.json and requested editable/machine-readable artifacts in `/app/output`. Include sources, exact evidence locators, unresolved items, changes and runtime status. Reparse JSON and, when requested, RDF; check link targets and counts. The tool's `nanopubs.trig` uses four named graphs per record and qualified propositions, so negation and scoped claims are never exported as unconditional positive RDF facts. These are local unsigned drafts: no trusty URI, signature, ontology equivalence or successful network publication is implied. Publish only if the task explicitly requests it and authenticated tooling exists. Optional artifacts must not displace the requested outputs.
+
+## Recovery and status
+
+- Missing/inaccessible source: preserve the requested item as `source_unavailable`, list attempted supplied paths, and identify what is needed. Do not substitute an unrelated paper.
+- Missing metadata: retain nulls and per-field reasons; an assertion may still be extractable. Distinguish bibliographic authors from the Agent that curated the nanopublication.
+- No text layer: render + OCR if tools exist, then visually check scientific symbols. Record OCR uncertainty and page/image locator. Do not invent a quote or precise character offsets in the original PDF bytes.
+- Unsupported claim: `insufficient_evidence`; inconsistent supplied evidence: `conflicting`; ambiguous antecedent or unreadable number: `unresolved`. An inference records premises and reasoning and stays labelled indirect.
+- Time/dependency limit: retain partial results and a concrete handoff. No fabricated scores, official comparisons, costs, elapsed times, citations or successful software state.
+
+## Minimal call
+
+`python "$SKILL/scripts/np.py" index paper.txt --out /app/work/source-index.json`
+
+Read blocks and write claims using the documented schema, then `build` and `verify` as above. `python "$SKILL/scripts/selftest.py"` is an optional installation/development check using 20 explicitly synthetic claims; see [references/examples.md](references/examples.md). It requires no model calls. Read [references/interoperability.md](references/interoperability.md) only for RDF/export details. Maintainer: wpz-0; version 1.0.0; Python helper MIT licensed.
