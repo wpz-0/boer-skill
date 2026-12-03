@@ -1,0 +1,13 @@
+# Style and interchange boundaries
+
+Follow the edition and journal instructions in the actual task; never silently substitute the latest style. The references below describe software interfaces, not a license to claim unverified standard compliance.
+
+- BibTeX: preserve record types, literal braces protecting capitalization, structured author `and` boundaries, DOI, URL, volume/number/pages, booktitle and editor. BibTeX `pages=123--130` differs from an e-location/article number. BibLaTeX has additional fields and types; preserve unknown fields when exporting rather than pretending to convert them completely.
+- RIS: repeated AU/A1 authors, A2 editors, TY/ER record boundaries; SP/EP pages versus article number, JO/JF/T2 venue, PY/Y1 dates, DO DOI, UR URL, VL/IS. Unknown tags retained. EndNote tagged and CNKI Refworks tagged formats are different grammars; detect each, never merely rename the extension.
+- CSL JSON: author objects (`family`, `given`, or `literal`), `issued.date-parts`, `container-title`, `page`, `article-number`, `DOI`, `URL`, publisher and event-title must remain distinct.
+- GB/T 7714—2015: task may request sequential numeric or author-year. Apply required Chinese/Latin author truncation, document-type/carrier codes (J, M, C, D, EB/OL, etc.), year/volume/issue/page/e-location, URL and access date where required. Do not invent access dates or treat every online journal article as EB/OL.
+- APA 7: author initials and corporate authors, up to 20 authors (21+ uses prescribed ellipsis), sentence-case article titles with proper nouns, journal/volume italics, issue, page/e-location, publisher and DOI resolver. Same-author/year a/b suffixes follow title sorting within the relevant author group, with special rules for ambiguous shortened author lists. Footnotes and numeric citation ranges are not APA author-year citations.
+
+The bundled formatter is intentionally limited: common journal/book/preprint entries with a warning for missing or unsupported information. APA Markdown emphasis needs conversion into real italic runs in DOCX; the adapter does not do this automatically. For exact output use the supplied style/template, an actual installed citeproc/CSL engine or careful Agent formatting; inspect every rendered entry. Never install or download software at the expense of completing the requested revision.
+
+Primary interface references: [Citation Style Language specification](https://docs.citationstyles.org/en/stable/specification.html), [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/). Standards/journal templates supplied with the actual case take precedence over helper defaults. No CSL styles or third-party source texts are bundled.
