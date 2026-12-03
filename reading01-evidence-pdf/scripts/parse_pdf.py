@@ -186,7 +186,9 @@ def parse(pdf, out, args):
         method = 'native'
         if args.ocr == 'always' or (args.ocr == 'auto' and (native_chars < 30 or image_area > page.rect.get_area() * .35)):
             try:
-                tp = page.get_textpage_ocr(language=args.language, dpi=300, full=(native_chars < 30 or args.ocr == 'always'))
+                tp = page.get_textpage_ocr(language=args.language, dpi=300,
+                                           full=(native_chars < 30 or args.ocr == 'always'),
+                                           tessdata=args.tessdata)
                 candidate = extract_lines(page, tp)
                 if candidate:
                     lines = candidate
@@ -312,6 +314,7 @@ def main():
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--ocr',choices=['auto','never','always'],default='auto')
     p.add_argument('--language',default='eng')
+    p.add_argument('--tessdata',default=None,help='Directory containing language.traineddata; otherwise use runtime TESSDATA_PREFIX')
     p.add_argument('--password',default=None)
     p.add_argument('--pages',default='')
     p.add_argument('--preview-pages',default='')

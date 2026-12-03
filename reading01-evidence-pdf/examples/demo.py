@@ -120,6 +120,8 @@ def main():
     scan_text=' '.join(l['text'] for p in sc['pages'] for l in p['lines'])
     ocr_recovered='300' in scan_text and 'Temperature' in scan_text
     check('scan_recovered_or_explicitly_unresolved',ocr_recovered or any('OCR' in i['reason'] for i in sc['uncertainty']),{'ocr_recovered':ocr_recovered,'issues':sc['uncertainty']})
+    rc,_,unavailable=run_parser(scan,a.out/'scan-no-language','--ocr','always','--tessdata',str(a.out/'deliberately-absent-language-data'))
+    check('missing_language_pack_explicit',unavailable['status']=='partial' and bool(unavailable['uncertainty']))
     rc,_,en=run_parser(encrypted,a.out/'encrypted','--ocr','never')
     check('encrypted_input_explicit_block',rc==2 and en.get('reason')=='encrypted_pdf_password_required')
     rc,_,authorized=run_parser(encrypted,a.out/'decrypted','--password','fixture-password','--ocr','never','--preview-pages','1')

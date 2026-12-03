@@ -4,7 +4,7 @@ A local, auditable PDF parser and Agent workflow for Bohrium 阅读01. Its prima
 
 ## Install and invoke
 
-Python 3.10+; tested locally with Python 3.14, PyMuPDF 1.28.0. Use the supplied runtime when present. Otherwise `python -m pip install -r requirements.txt`. CPU only. Optional Tesseract 5 and the actual document languages are needed for OCR. No cloud credentials. PyMuPDF's MuPDF engine is AGPL/commercial dual-licensed; follow its upstream license when redistributing or embedding. This repository's original scripts and instructions are MIT-licensed; this does not relicense dependencies.
+Python 3.10+; tested locally with Python 3.14, PyMuPDF 1.28.0. Use the supplied runtime when present. Otherwise `python -m pip install -r requirements.txt`. CPU only. OCR requires Tesseract-compatible language data; PyMuPDF's integrated OCR can work without a separate Tesseract CLI. Set `TESSDATA_PREFIX` or pass `--tessdata DIRECTORY` containing `eng.traineddata` (and any additional requested languages). Tested with upstream `tesseract-ocr/tessdata_fast` English data; language packs are Apache-2.0 upstream resources and are not bundled in the Skill. Use runtime-provided packs first. On Windows a relative path can avoid Unicode absolute-path handling failures. No cloud credentials. PyMuPDF's MuPDF engine is AGPL/commercial dual-licensed; follow its upstream license when redistributing or embedding. This repository's original scripts and instructions are MIT-licensed; this does not relicense dependencies.
 
 ```bash
 python scripts/parse_pdf.py input.pdf --out output/document --ocr auto
