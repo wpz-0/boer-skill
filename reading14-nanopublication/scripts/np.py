@@ -13,13 +13,18 @@ import re
 import shutil
 import subprocess
 import sys
+import zipfile
+import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = '1.0'
+VERSION = '2.0'
 RELATIONS = {'increases', 'decreases', 'associated_with', 'causes', 'inhibits',
              'activates', 'has_value', 'outperforms', 'no_significant_difference',
-             'supports', 'contradicts', 'reports'}
+             'supports', 'contradicts', 'reports', 'uses_method', 'uses_material',
+             'evaluated_on', 'has_limitation', 'defines', 'underperforms', 'measures',
+             'has_property', 'part_of', 'instance_of', 'correlates_with', 'has_parameter', 'proposes'}
 STATES = {'supported', 'inferred', 'insufficient_evidence', 'conflicting',
           'unresolved', 'source_unavailable'}
 DIMENSIONS = ('subject', 'relation', 'direction', 'scope', 'strength', 'minimality')
@@ -44,6 +49,31 @@ def write(path, data):
 
 
 def pages_from_file(path):
+    if path.suffix.lower() == '.docx':
+        ns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+        with zipfile.ZipFile(path) as archive:
+            root=ET.fromstring(archive.read('word/document.xml'))
+        body=root.find('w:body',ns); units=[]
+        for node in body:
+            if node.tag.endswith('}p'):
+                units.append(''.join(t.text or '' for t in node.findall('.//w:t',ns)))
+            elif node.tag.endswith('}tbl'):
+                for row in node.findall('w:tr',ns):
+                    units.append('\t'.join(''.join(t.text or '' for t in cell.findall('.//w:t',ns)) for cell in row.findall('w:tc',ns)))
+        return [('\n\n'.join(units),'docx-logical-blocks',None)]
+    if path.suffix.lower() in ('.html','.htm'):
+        class Visible(HTMLParser):
+            def __init__(self):
+                super().__init__(); self.parts=[]; self.hidden=0
+            def handle_starttag(self,tag,attrs):
+                if tag in ('script','style'): self.hidden+=1
+                if not self.hidden and tag in ('p','div','h1','h2','h3','tr','br'): self.parts.append('\n\n')
+            def handle_endtag(self,tag):
+                if tag in ('script','style'): self.hidden=max(0,self.hidden-1)
+            def handle_data(self,data):
+                if not self.hidden: self.parts.append(data)
+        parser=Visible(); parser.feed(path.read_text(encoding='utf-8-sig'))
+        return [(''.join(parser.parts),'html-visible-text',None)]
     if path.suffix.lower() != '.pdf':
         return [(t, 'utf8-text', None) for t in path.read_text(encoding='utf-8-sig').split('\f')]
     try:
@@ -78,9 +108,10 @@ def make_source(path, metadata=None):
             warnings.append({'page': page, 'code': 'no_text', 'action': 'render and OCR; inspect source image'})
         # Blocks are exact spans of the extracted page, not reconstructed sentences.
         spans = list(re.finditer(r'\S(?:.*?\S)?(?=\n\s*\n|\Z)', text, re.S))
+        physical=path.suffix.lower()=='.pdf'
         for n, m in enumerate(spans, 1):
-            blocks.append({'id': f'p{page}-b{n}', 'page': page, 'kind': 'text',
-                           'text': m.group(), 'locator': f'physical page {page}, block {n}',
+            blocks.append({'id': f'p{page}-b{n}', 'page': page if physical else None, 'unit_index':page, 'kind': 'text',
+                           'text': m.group(), 'locator': f'physical page {page}, block {n}' if physical else f'logical unit {page}, block {n} (physical page unknown)',
                            'extraction': method, 'page_start': m.start(), 'page_end': m.end()})
     return {'id': 'src-' + sha[:20], 'path': str(path), 'sha256': sha,
             'metadata': meta, 'metadata_missing': missing, 'blocks': blocks, 'warnings': warnings}
@@ -98,7 +129,7 @@ def index_sources(paths, metadata=None):
                                               if source['metadata'].get(k) in (None, [])}
             if not any(s['id'] == source['id'] for s in result['sources']):
                 result['sources'].append(source)
-        except (OSError, UnicodeError, ValueError, RuntimeError, subprocess.SubprocessError) as e:
+        except (OSError, UnicodeError, ValueError, RuntimeError, subprocess.SubprocessError, zipfile.BadZipFile, ET.ParseError, KeyError) as e:
             result['unavailable'].append({'path': str(path), 'reason': str(e)})
     return result
 
@@ -190,7 +221,7 @@ def audit(index, claims, bind_evidence=False):
                 except (OSError, UnicodeError) as e:
                     issue(errors, 'derived_text_unavailable', detail=str(e))
             elif pages is not None:
-                page = b.get('page')
+                page = b.get('unit_index',b.get('page'))
                 start, end = b.get('page_start'), b.get('page_end')
                 if (type(page) is not int or not 1 <= page <= len(pages) or
                     type(start) is not int or type(end) is not int or start < 0 or end < start or
@@ -251,6 +282,20 @@ def audit(index, claims, bind_evidence=False):
             issue(errors, 'conflict_not_documented', cid)
         if c.get('status') not in ('supported', 'inferred'):
             issue(warnings, 'unresolved_record', cid, c.get('status'))
+        # Source discrepancies are reviewable findings, not semantic truth tests.
+        try:
+            from risks import scan, reviewed
+        except ImportError:
+            import importlib.util
+            spec=importlib.util.spec_from_file_location('nanopub_risks',Path(__file__).with_name('risks.py'))
+            module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+            scan,reviewed=module.scan,module.reviewed
+        c['risk_findings']=scan(c,bound)
+        for flag in c['risk_findings']:
+            if reviewed(c,flag):
+                issue(warnings,'reviewed_'+flag['code'],cid,flag['detail'])
+            else:
+                issue(errors,flag['code'],cid,flag['detail'])
         c['source_ids'] = sorted(set(c.get('source_ids', []) + [e['source_id'] for e in bound]))
         if any(sid not in sources for sid in c['source_ids']):
             issue(errors, 'unknown_source_reference', cid)
@@ -262,8 +307,27 @@ def audit(index, claims, bind_evidence=False):
             issue(errors, 'duplicate_claim_id', cid)
         records.append(c)
     # Conservative opposite-direction candidates under exactly matched scope.
+    known_ids={c['id'] for c in records}
+    for c in records:
+        refs=c.get('conflicts_with',[])
+        if not isinstance(refs,list) or any(ref not in known_ids or ref==c['id'] for ref in refs):
+            issue(errors,'invalid_conflict_reference',c['id'],refs)
     for i, a in enumerate(records):
         for b in records[:i]:
+            value_fields={'value','estimate','effect_size','CI','confidence_interval','reported_value'}
+            aq=a.get('qualifiers',{}); bq=b.get('qualifiers',{})
+            if isinstance(aq,dict) and isinstance(bq,dict):
+                ascope={k:v for k,v in aq.items() if k not in value_fields}
+                bscope={k:v for k,v in bq.items() if k not in value_fields}
+                if (all(a.get(k)==b.get(k) for k in ('subject','predicate','object','polarity','modality'))
+                    and a.get('predicate')=='has_value' and ascope==bscope and aq.get('value') is not None
+                    and bq.get('value') is not None and str(aq['value'])!=str(bq['value'])):
+                    issue(warnings,'numeric_conflict_candidate',a['id'],b['id'])
+                    for current in (a,b):
+                        if current.get('status') in ('supported','inferred'):
+                            flag={'code':'numeric_conflict_candidate'}
+                            if not reviewed(current,flag):
+                                issue(errors,'numeric_conflict_requires_review',current['id'],{'other':b['id'] if current is a else a['id']})
             if all(a.get(k) == b.get(k) for k in ('subject', 'object', 'qualifiers', 'modality')):
                 opposite = a.get('predicate') == b.get('predicate') and a.get('polarity') != b.get('polarity')
                 opposite |= {a.get('predicate'), b.get('predicate')} == {'increases', 'decreases'} and a.get('polarity') == b.get('polarity')
@@ -279,6 +343,13 @@ def literal(value):
     return json.dumps(str(value), ensure_ascii=True)
 
 
+def document_uri(claim,sources,creator,license_uri,created):
+    smap={s['id']:s for s in sources}
+    content={'record':claim,'sources':{sid:smap[sid] for sid in claim.get('source_ids',[])},
+             'creator':creator,'license':license_uri,'created':created}
+    return 'http://purl.org/nanopub/temp/np'+digest(canonical(content).encode('utf-8'))+'/'
+
+
 def trig(records, sources, creator=None, license_uri=None, created=None):
     lines = ['@prefix np: <http://www.nanopub.org/nschema#> .',
              '@prefix prov: <http://www.w3.org/ns/prov#> .',
@@ -289,15 +360,13 @@ def trig(records, sources, creator=None, license_uri=None, created=None):
     smap = {s['id']: s for s in sources}
     for c in records:
         # Evidence and assessment change the draft document ID, not proposition ID.
-        doc_content = {'record': c, 'sources': {sid: smap[sid] for sid in c.get('source_ids', [])},
-                       'creator': creator, 'license': license_uri, 'created': created}
-        doc = 'urn:sha256:' + digest(canonical(doc_content).encode('utf-8'))
+        doc=document_uri(c,sources,creator,license_uri,created)
         head, assertion, provenance, pubinfo = [f'<{doc}#{x}>' for x in ('head', 'assertion', 'provenance', 'pubinfo')]
         uri, claim = f'<{doc}>', f'<{doc}#claim>'
         lines += [f'{head} {{ {uri} a np:Nanopublication ; np:hasAssertion {assertion} ;',
                   f'  np:hasProvenance {provenance} ; np:hasPublicationInfo {pubinfo} . }}',
                   f'{assertion} {{ {claim} a ex:QualifiedAssertion ;',
-                  f'  ex:propositionId <{c["nanopub_id"]}> ;',
+                  f'  ex:propositionId <https://example.org/evidence-nanopub/proposition/{c["nanopub_id"].split(":")[-1]}> ;',
                   f'  ex:text {literal(c["text"])} ; ex:subjectLabel {literal(c["subject"])} ;',
                   f'  ex:relation <https://w3id.org/evidence-nanopub/relation/{c["predicate"]}> ;',
                   f'  ex:objectLabel {literal(c["object"])} ; ex:polarity {literal(c["polarity"])} ;',
@@ -306,10 +375,11 @@ def trig(records, sources, creator=None, license_uri=None, created=None):
         for j, e in enumerate(c.get('evidence', [])):
             ev = f'<{doc}#evidence-{j}>'
             sid = e['source_id']
-            source_uri = '<urn:sha256:' + smap[sid]['sha256'] + '>'
+            source_uri = '<https://example.org/evidence-nanopub/source/' + smap[sid]['sha256'] + '>'
             lines += [f'  {assertion} prov:wasDerivedFrom {ev} .',
                       f'  {ev} prov:hadPrimarySource {source_uri} ; oa:exact {literal(e["quote"])} ;',
-                      f'    oa:start {e["start"]} ; oa:end {e["end"]} ; ex:page {e["page"]} ;',
+                      f'    oa:start {e["start"]} ; oa:end {e["end"]} ;',
+                      (f'    ex:page {e["page"]} ;' if e['page'] is not None else '    ex:physicalPageUnknown true ;'),
                       f'    ex:block {literal(e["block_id"])} ; ex:locator {literal(e["locator"])} ;',
                       f'    ex:evidenceRole {literal(e["role"])} ; ex:evidenceType {literal(e["type"])} .',
                       f'  {source_uri} ex:sha256 {literal(smap[sid]["sha256"])} ;',
@@ -325,6 +395,43 @@ def trig(records, sources, creator=None, license_uri=None, created=None):
             lines.append(f'  {uri} ex:derivation {literal(c["derivation"])} .')
         lines.append('}')
     return '\n'.join(lines) + '\n'
+
+
+def jsonld(records,sources,creator=None,license_uri=None,created=None):
+    """Equivalent four-graph dataset, with an embedded offline JSON-LD context."""
+    context={'np':'http://www.nanopub.org/nschema#','ex':'https://w3id.org/evidence-nanopub/schema/',
+             'prov':'http://www.w3.org/ns/prov#','oa':'http://www.w3.org/ns/oa#',
+             'dct':'http://purl.org/dc/terms/','xsd':'http://www.w3.org/2001/XMLSchema#'}
+    graphs=[]; smap={s['id']:s for s in sources}
+    iri=lambda value:{'@id':value}
+    for c in records:
+        doc=document_uri(c,sources,creator,license_uri,created)
+        graph={key:doc+'#'+key for key in ('head','assertion','provenance','pubinfo')}
+        head={'@id':doc,'@type':'np:Nanopublication','np:hasAssertion':iri(graph['assertion']),
+              'np:hasProvenance':iri(graph['provenance']),'np:hasPublicationInfo':iri(graph['pubinfo'])}
+        assertion={'@id':doc+'#claim','@type':'ex:QualifiedAssertion',
+                   'ex:propositionId':iri('https://example.org/evidence-nanopub/proposition/'+c['nanopub_id'].split(':')[-1]),
+                   'ex:text':c['text'],'ex:subjectLabel':c['subject'],'ex:relation':iri('https://w3id.org/evidence-nanopub/relation/'+c['predicate']),
+                   'ex:objectLabel':c['object'],'ex:polarity':c['polarity'],'ex:modality':c['modality'],'ex:status':c['status'],
+                   'ex:qualifiersJson':canonical(c['qualifiers'])}
+        provenance=[]; links=[]
+        for number,e in enumerate(c.get('evidence',[])):
+            ev=doc+'#evidence-'+str(number); links.append(iri(ev)); source=smap[e['source_id']]
+            su='https://example.org/evidence-nanopub/source/'+source['sha256']
+            evidence={'@id':ev,'prov:hadPrimarySource':iri(su),'oa:exact':e['quote'],'oa:start':e['start'],'oa:end':e['end'],
+                      'ex:block':e['block_id'],'ex:locator':e['locator'],'ex:evidenceRole':e['role'],'ex:evidenceType':e['type']}
+            if e['page'] is None: evidence['ex:physicalPageUnknown']=True
+            else: evidence['ex:page']=e['page']
+            provenance.extend([evidence,{'@id':su,'ex:sha256':source['sha256'],'ex:metadataJson':canonical(source['metadata'])}])
+        if links: provenance.insert(0,{'@id':graph['assertion'],'prov:wasDerivedFrom':links})
+        pub={'@id':doc,'dct:created':{'@value':created,'@type':'xsd:dateTime'},'ex:draft':True,
+             'ex:confidenceJson':canonical(c['confidence']),'ex:reviewJson':canonical(c.get('review',{}))}
+        if creator: pub['dct:creator']=creator
+        if license_uri: pub['dct:license']=license_uri
+        if c.get('derivation'): pub['ex:derivation']=str(c['derivation'])
+        for key,items in [('head',[head]),('assertion',[assertion]),('provenance',provenance),('pubinfo',[pub])]:
+            graphs.append({'@id':graph[key],'@graph':items})
+    return {'@context':context,'@graph':graphs}
 
 
 def build(index, payload, out, creator=None, license_uri=None):
@@ -358,8 +465,11 @@ def build(index, payload, out, creator=None, license_uri=None):
     rdf_path = out/'nanopubs.trig'
     if validation['passed']:
         rdf_path.write_text(trig(records, index['sources'], creator, license_uri, now), encoding='utf-8')
+        write(out/'nanopubs.jsonld',jsonld(records,index['sources'],creator,license_uri,now))
     elif rdf_path.exists():
         rdf_path.unlink()
+    if not validation['passed'] and (out/'nanopubs.jsonld').exists():
+        (out/'nanopubs.jsonld').unlink()
     return result
 
 
@@ -372,6 +482,8 @@ def main():
     for x in ('index', 'source-id', 'text', 'locator', 'method', 'review'):
         ad.add_argument('--'+x, required=True)
     ad.add_argument('--page', type=int, required=True)
+    md=sub.add_parser('metadata')
+    md.add_argument('--index',required=True); md.add_argument('--values',required=True)
     bu = sub.add_parser('build')
     for x in ('index', 'claims', 'out'):
         bu.add_argument('--'+x, required=True)
@@ -379,6 +491,14 @@ def main():
     ve = sub.add_parser('verify')
     ve.add_argument('--index', required=True); ve.add_argument('--result', required=True); ve.add_argument('--out')
     args = p.parse_args()
+    if args.command=='metadata':
+        idx,values=read(args.index),read(args.values)
+        for source in idx['sources']:
+            update=values.get(source['id'],values.get(source['path'],values.get(Path(source['path']).name,{})))
+            source['metadata'].update(update)
+            source['metadata_missing']={k:'not reported or not verified from source' for k,v in source['metadata'].items() if v is None or v==[] or v==''}
+        write(args.index,idx)
+        print(canonical({'status':'metadata_updated','note':'Agent-supplied metadata; source bytes unchanged; rebuild claims before finalizing'}));return 0
     if args.command == 'index':
         result = index_sources(args.paths, read(args.metadata) if args.metadata else None)
         write(args.out, result)

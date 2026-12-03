@@ -1,4 +1,10 @@
-# Canonical intermediate contract, v1.0
+# Canonical intermediate contract, v2.0
+
+V2 workflow: `workflow.py prepare` creates a real source index, an exact candidate map, metadata draft and the original contract plan. `workflow.py build` resolves evidence `candidate_id` references into source/block/quote/offset fields before the same core audit. `workflow.py finalize` independently rechecks current source hashes and evidence, checks the actual case contract and writes the root case result. A user-authored contract-values JSON supplies task-specific fields; it does not certify semantic equality with canonical records, so the Agent must inspect every mapping.
+
+V2 additions: `entity_mentions` optionally maps translated/abbreviated subject/object labels to exact source wording. `risk_reviews` records a code-specific accepted_with_reason decision and a substantive basis for a genuine false positive or documented conversion; reviewed findings remain visible. `minimality_basis` on a long evidence item explains why it cannot be shortened. The allowed relation set is enumerated in SKILL.md and `np.py::RELATIONS`. Both negative signs and percentage markers participate in numeric comparisons. Character selectors refer only to stored extracted text, never original PDF bytes.
+
+PDF page is the physical 1-based page. For text, DOCX and HTML, page is null when physical layout is unknown; locator identifies a logical unit/block, while unit_index is internal to extraction. Candidate block IDs may start with p1 even when page is null; never reinterpret that prefix as a physical page. DOCX tables retain logical row/cell order but not inferred page layout.
 
 Actual case output_contract takes precedence. These helper fields are an intermediate representation; adapt explicitly when required. JSON UTF-8, finite numbers, null for unknown metadata, no markdown around machine JSON.
 

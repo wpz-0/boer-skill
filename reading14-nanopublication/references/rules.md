@@ -28,6 +28,8 @@ Controlled predicate registry (local namespace https://w3id.org/evidence-nanopub
 | contradicts | supplied source contradicts proposition under matched scope | simply different setting |
 | reports | source reports a statement of unspecified relation | externally established truth |
 
+V2 also accepts the following exact codes: uses_method, uses_material, evaluated_on, has_limitation, defines, underperforms, measures, has_property, part_of, instance_of, correlates_with, has_parameter, proposes. Preserve the original relation surface and entity direction; these are local controlled terms, not verified external ontology mappings. For has_value, put the reported estimate in qualifiers.value, with units and experiment/task/population conditions in separate qualifier fields. This lets same-scope differing estimates be flagged for conflict review. Evidence/paragraph location is provenance, not a scientific condition that can be used to hide a disagreement.
+
 Use an exact external ontology predicate only after verifying its definition/direction from available documentation. Record labels and IDs separately; never invent an ontology mapping. Retain unmappable original relation wording in qualifiers with `reports` when necessary, explaining the limitation. The registry is not claimed as an established scientific ontology.
 
 Confidence is evidence-assessment confidence, never a calibrated probability unless an explicit calibration exists. Use high/medium/low/unresolved plus concrete basis. High needs unambiguous direct evidence and reliable source reading; OCR ambiguity, indirect inference, missing context and version conflict lower confidence. Do not derive semantic confidence from string match, quote length, or a passed schema check.

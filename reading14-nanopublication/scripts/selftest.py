@@ -47,7 +47,7 @@ def make_fixture(root):
     for j, (text, subject, predicate, obj, qualifiers) in enumerate(EXAMPLES, 1):
         claims.append({'id':f'C{j}', 'text':text, 'subject':subject, 'predicate':predicate, 'object':obj,
             'polarity':'negative' if j == 11 else 'positive',
-            'modality':{12:'tentative',13:'hypothetical'}.get(j,'asserted'), 'qualifiers':qualifiers,
+            'modality':{12:'tentative',13:'hypothetical'}.get(j,'asserted'), 'qualifiers':copy.deepcopy(qualifiers),
             'status':'supported', 'evidence':[{'source_id':sid,'block_id':f'p1-b{j}','quote':text,'role':'supports','type':'direct'}],
             'confidence':{'level':'high','basis':f'Synthetic authored sentence {j}; exact scope is explicit.'},
             'review':{**{k:True for k in np.DIMENSIONS},'basis':f'Toy sentence {j} explicitly names {subject}, relation {predicate}, outcome {obj} and the listed scope.'}})
