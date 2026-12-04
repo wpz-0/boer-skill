@@ -1,0 +1,12 @@
+{
+  "case_id":"synthetic-window-demo",
+  "facts":[
+    {"id":"P1","key":"平滑窗口","scope":{"run":"R"},"unit":"采样点","value":9,"state":"supported","source":{"file":"run.txt","line_start":1,"line_end":1,"quote":"预设平滑窗口为 9 个采样点"}},
+    {"id":"P2","key":"平滑窗口","scope":{"run":"R"},"unit":"采样点","value":5,"state":"supported","source":{"file":"run.txt","line_start":2,"line_end":2,"quote":"有效配置记录：平滑窗口 = 5 个采样点"}},
+    {"id":"S1","key":"操作","scope":{"run":"R"},"value":"居中移动平均","state":"supported","source":{"file":"run.txt","line_start":3,"line_end":3,"quote":"对每条传感器曲线应用居中移动平均"}},
+    {"id":"S2","key":"边缘","scope":{"run":"R"},"value":"窗口内有效读数","state":"supported","source":{"file":"run.txt","line_start":4,"line_end":4,"quote":"边缘只对窗口内的有效读数求均值，输出与输入等长","value_quote":"窗口内的有效读数"}}
+  ],
+  "resolutions":[{"key":"平滑窗口","unit":"采样点","scope":{"run":"R"},"selected_id":"P2","reason":"两条记录指向同一次运行，第二行明确给出实际生效配置。","source":{"file":"run.txt","line_start":2,"line_end":2,"quote":"示意运行 R 的有效配置记录：平滑窗口 = 5 个采样点"}}],
+  "questions":[{"id":"Q1","editorial_note":"【待确认】采样周期未记录，窗口对应的实际时间跨度仍待确定。","ask":"运行 R 每两个相邻读数的采集时间间隔是多少？请提供采集日志和时间单位。","impact":"无法把窗口长度换算为时间。"}],
+  "changes":[{"location":"方法段窗口取值","before":"沿用预设窗口","after":"采用运行时有效窗口","reason":"设置被覆盖","facts":["P1","P2"],"needs_confirmation":false}]
+}
