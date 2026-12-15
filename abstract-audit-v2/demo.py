@@ -1,0 +1,25 @@
+"""Synthetic interface exercise only. Run in an empty scratch directory."""
+from graphic import Art,add,label,edge,Path,blue,orange
+p=Path('demo.csv')
+p.write_text('Filter,Signal\nA,24\nB,36\n',encoding='utf8')
+note=Path('demo.txt')
+note.write_text('Synthetic example. Compare A and B by optical readout in arbitrary units. Single reading per filter.',encoding='utf8')
+a=Art('demo',1100,460)
+a.passage('protocol',note,1,1,note.read_text(encoding='utf8'))
+g=a.group('question',['protocol'],'question')
+label(g,46,65,'Which filter shows the higher signal?',39,weight=700)
+g=a.group('method',['protocol'],'optical readout')
+label(g,48,138,'Optical readout',24,weight=700)
+for j,name in enumerate('AB'):
+    y=193+64*j
+    label(g,53,y+7,name)
+    edge(g,[(95,y),(160,y)])
+    add(g,'rect',x=170,y=y-20,width=18,height=40,fill=blue)
+    edge(g,[(200,y),(272,y)])
+    add(g,'circle',cx=300,cy=y,r=18,fill=orange)
+label(g,46,315,'Filter to detector',20)
+a.bars('signal',p,'Filter','Signal','a.u.',530,180,390,row=72,limit=40)
+g=a.group('takeaway',['signal-1','signal-2','protocol'],'descriptive comparison')
+label(g,46,394,'B measured higher than A',30,blue,weight=700)
+label(g,560,393,'One reading per filter  /  Synthetic example',21)
+print(a.write('demo-out',dpi=192)['export'])
