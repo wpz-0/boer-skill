@@ -37,7 +37,7 @@ def extract(path,sheet,area,out,allow_cache=False):
                 fields=row[:]
                 row.append('source_ref')
             else:
-                ledger['rows'][str(i-top+1)]={field:raw.cell(i,left+k).coordinate for k,field in enumerate(fields)}
+                ledger['rows'][str(i-top)]={field:raw.cell(i,left+k).coordinate for k,field in enumerate(fields)}
                 row.append(f"{sha}:{sheet}!{raw.cell(i,left).coordinate}:{raw.cell(i,right).coordinate}")
             table.append(row)
         target=Path(out)
@@ -72,3 +72,4 @@ if __name__=='__main__':
     else:
         r=extract(*sys.argv[1:5],allow_cache=sys.argv[5:]==['--verified-cache'])
         print('Included hidden rows',r['hidden'],'Cached formulas',len(r['cached']))
+
